@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="site.webmanifest"><meta name="apple-mobile-web-app-title" content="Devis"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="site.webmanifest"><meta name="apple-mobile-web-app-title" content="Devis"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explication devis cabinet Victor Hugo</title>
 
 <style>
@@ -62,8 +62,10 @@ svg{display:block;width:100%;height:auto}.smile{margin:22px 0 10px}
 <div class="row"><button class="main" type="button" data-go="2">Continuer</button><button type="button" id="neu">Nouveau patient</button></div>
 <details><summary>Tarifs du cabinet et bases de la Sécurité sociale</summary><p class="small soft">Une modification est gardée dans ce navigateur, pour les prochains patients.</p><div class="grid" id="tar"></div><button type="button" id="rt">Revenir aux tarifs d'origine</button></details></section>
 
-<section id="s2" hidden><h1>Votre mutuelle</h1><p class="soft">Regardez la ligne « orthodontie » de votre tableau de garanties et recopiez-la ici.</p>
-<div class="drop" id="drop" hidden><img id="pv" alt="Capture de la grille de mutuelle" hidden><p id="st" role="status">Choisissez, collez ou déposez l'image ici.</p><button class="main" type="button" id="pick">Ajouter la capture</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<section id="s2" hidden><h1>Votre mutuelle</h1><p class="soft">Une capture d'écran de votre tableau de garanties suffit. Il nous faut la ligne « orthodontie ».</p>
+<div class="drop" id="drop"><img id="pv" alt="Capture de la grille de mutuelle" hidden><p id="st" role="status">Choisissez, collez ou déposez l'image ici.</p><button class="main" type="button" id="pick">Ajouter la capture</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div class="row" id="choix" hidden></div>
+<p class="small soft">La capture est lue dans cet appareil : elle n'est ni envoyée, ni enregistrée.</p>
 <h2>Garantie retenue</h2><p class="soft" id="cite"></p>
 <div class="grid" id="f2"><label>Remboursement<select id="mt"><option value="i">Pas encore connu</option><option value="n">Pas de prise en charge</option><option value="p">Pourcentage de la base (BR)</option><option value="s">Forfait par semestre</option><option value="a">Forfait par an</option></select></label>
 <label id="lmv"><span id="tmv"></span><input id="mv" type="number" min="0" step="any"></label>
@@ -84,4 +86,4 @@ svg{display:block;width:100%;height:auto}.smile{margin:22px 0 10px}
 <div class="row"><button type="button" data-go="2">Modifier</button></div></section>
 </main>
 
-<script src="jspdf.js"></script><script src="avant.js"></script><script src="app.js"></script><script src="apres.js"></script></body></html>
+<script src="ocr/tesseract.min.js"></script><script src="grille.js"></script><script src="jspdf.js"></script><script src="avant.js"></script><script src="app.js"></script><script src="apres.js"></script></body></html>
