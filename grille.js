@@ -10,16 +10,19 @@ self.lireGrille=(mots,kid)=>{
  const L=[];
  for(const m of[...mots].sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1))){const c=(m.y0+m.y1)/2,l=L.findLast(l=>Math.abs(l.c-c)<H*.55);if(l){l.m.push(m);l.c+=(c-l.c)/l.m.length}else L.push({c,m:[m]})}
  for(const l of L){l.m.sort((a,b)=>a.x0-b.x0);l.cel=[];for(const m of l.m){const p=l.cel.at(-1);if(p&&m.x0-p.x1<H*1.3){p.t+=' '+m.t;p.x1=Math.max(p.x1,m.x1)}else l.cel.push({t:m.t,x0:m.x0,x1:m.x1,c:l.c})}l.t=l.cel.map(c=>c.t).join(' ')}
- const EUR='(?:€|£|euros?\\b|eur\\b|e\\b)',PCT=/(\d{2,4})\s*%/,FOR=new RegExp('(\\d{1,2}[ .]\\d{3}|\\d{2,4})(?:[.,]\\d{1,2})?\\s*'+EUR),RIEN=/neant|non couvert|pas de prise en charge|aucun(e)? (prise|rembours|garantie)|^non pris(e)? en charge$/;
+ const EUR='(?:€|£|euros?\\b|eur\\b|e\\b)',PCT=/(\d{2,4})\s*%/,FOR=new RegExp('(\\d{1,2}[ .]\\d{3}|\\d{2,4})(?:[.,]\\d{1,2})?\\s*'+EUR),RIEN=/neant|non couvert|non garanti|pas de prise en charge|aucun(e)? (prise|rembours|garantie)|^non pris(e)? en charge$/;
  const aVal=s=>{s=nu(s);return PCT.test(s)||FOR.test(s)||RIEN.test(s)};
- const ORT=/[o0]rth[o0]d[o0]/,AUTRE=/implant|parodont|prothes|couronne|inlay|onlay|bridge|optique|lunette|verre|monture|lentille|detartr|hospital|audio|chirurg|soins dentaires|consultation|pharmacie|orthoped|orthopt|cure|osteo|vaccin|forfait journalier/;
+ const ORT=/[o0]r[tlif]h[o0a]d[o0a]n/,AUTRE=/implant|parodont|prothes|couronne|inlay|onlay|bridge|optique|lunette|verre|monture|lentille|detartr|hospital|audio|chirurg|soins dentaires|consultation|pharmacie|orthoped|orthopt|cure|osteo|vaccin|forfait journalier/;
  const NON=/non[\s-]*(remb|pris|accep|rb)|refus|hors nomenclature|adulte|(plus|\+|>|apres|dela)\s*(de\s*|des\s*)?1[68]/,OUI=/rembours|accept|prise? en charge|(moins|-|<|avant|jusqu'a)\s*(de\s*|des\s*|ses\s*)?1[68]|enfant/;
  const genre=s=>{s=nu(s);const n=NON.test(s),o=OUI.test(s.replace(/non[\s-]*(remb|pris|accep|rb)\S*/g,''));return n&&o?(/\b(ou|et)\b|\//.test(s)?'2':'n'):n?'n':o?'o':'x'};
  // montant centré à côté d'un libellé sur deux lignes : on le rattache à la ligne juste au-dessus
  for(let i=1;i<L.length;i++){const l=L[i],p=L[i-1];if(l.cel.every(c=>aVal(c.t))&&l.c-p.c<H*1.3&&!p.cel.some(c=>aVal(c.t))&&p.cel.every(c=>c.x1<l.cel[0].x0)){p.cel.push(...l.cel);p.t+=' '+l.t;L.splice(i--,1)}}
  // lignes candidates : libellé + cellules de valeur
  const C=[];
+ let cap=0;
  L.forEach((l,i)=>{if(!ORT.test(nu(l.t)))return;
+  // ligne « Plafond de remboursement orthodontie, prothèses… » : un plafond, pas une garantie
+  if(/plafon/.test(nu(l.t))||i&&/^plafon/.test(nu(L[i-1].t))&&l.c-L[i-1].c<H*2.2){const m=nu(l.t+' '+(L[i-1]?.t||'')).match(FOR);if(m)cap=+m[1].replace(/[ .]/g,'');return}
   const k=l.cel.findIndex(c=>ORT.test(nu(c.t))),lab=l.cel[k],bas=[];
   // suites du libellé sur les lignes voisines (même colonne, sans autre soin)
   const suite=j=>{const n=L[j];if(!n||Math.abs(n.c-l.c)>H*5||ORT.test(nu(n.t))||AUTRE.test(nu(n.t)))return null;return n};
@@ -29,10 +32,11 @@ self.lireGrille=(mots,kid)=>{
   let sous=0;if(!vals.length)for(let j=1;j<=fin;j++){const n=L[i+j];if(!n||n.c-l.c>H*14)break;const a=n.cel[0],v=n.cel.filter(c=>aVal(c.t));if(v.length&&genre(a.t)!='x'&&!(v[0]===a&&n.cel.length==1&&!/[a-z]{6}/.test(nu(a.t)))){C.push({g:genre(lab.t+' '+a.t),lab:lab.t+' '+a.t,v,c:n.c});sous=1}}
   if(sous)return;
   for(let j=1;j<=Math.min(3,fin);j++){const n=suite(i+j);if(!n)break;const p=j==1?l:L[i+j-1];if(n.c-p.c>H*2.6)break;
-   const a=n.cel.find(c=>c.x0<lab.x1&&c.x1>lab.x0&&!aVal(c.t));if(a)txt+=' '+a.t;
+   const a=n.cel.find(c=>c.x0<lab.x1&&c.x1>lab.x0&&!aVal(c.t));if(a&&genre(txt)=='o'&&genre(a.t)=='n')break; // ligne suivante dont le mot « orthodontie » a été mal lu
+   if(a)txt+=' '+a.t;
    const v=n.cel.filter(c=>aVal(c.t));if(v.length&&!vals.length){vals=v}
    else if(vals.length)for(const c of n.cel){const h=vals.find(w=>c!==a&&c.x0<w.x1+H&&c.x1>w.x0-H);if(h)h.t+=' '+c.t}}
-  if(!vals.length){const n=suite(i-1);if(n&&l.c-n.c<H*2.2&&!n.cel.some(c=>c.x0<lab.x1&&!aVal(c.t)))vals=n.cel.filter(c=>aVal(c.t))}
+  // jamais le montant de la ligne du dessus : ce serait celui d'un autre soin
   if(vals.length)C.push({g:genre(txt),lab:txt,v:vals,c:l.c});else C.push({g:genre(txt),lab:txt,v:[],c:l.c})});
  if(!C.length)return{trouve:false,remarque:"La ligne « orthodontie » n'apparaît pas sur l'image. Cadrez cette ligne et recommencez."};
  const plein=C.filter(c=>c.v.length);
@@ -42,7 +46,7 @@ self.lireGrille=(mots,kid)=>{
  const flou=!vise.length&&!kid;
  // part de la Sécu comprise ou non, d'après les notes de la grille
  const tout=nu(L.map(l=>l.t).join(' ')),SS="(securite sociale|secu\\b|\\bss\\b|\\bro\\b|regime obligatoire|assurance maladie)";
- const inc=new RegExp("(y compris|inclu\\S*|comprenn\\S*|compris\\S*)[^.]{0,60}"+SS+"|"+SS+"([^.]{0,20}(inclus|compris)| ?\\+ ?(mutuelle|compl|amc))").test(tout),exc=new RegExp("(en complement|en plus|s'ajout\\S*|hors|en sus)[^.]{0,45}"+SS).test(tout.replace(/hors nomenclature[^.]{0,40}/g,''));
+ const inc=new RegExp("(y compris|inclu\\S*|integr\\S*|comprenn\\S*|compris\\S*)[^.]{0,60}"+SS+"|"+SS+"([^.]{0,20}(inclus|compris|integr|en integr)| ?\\+ ?(mutuelle|compl|amc))").test(tout),exc=new RegExp("(en complement|en plus|s'ajout\\S*|hors|en sus)[^.]{0,45}"+SS).test(tout.replace(/hors nomenclature[^.]{0,40}/g,''));
  const secu=inc==exc?null:inc;
  // titres de colonnes
  const titre=(v,y)=>{const o=[];for(const l of L){if(l.c>=y-H*.6)break;for(const c of l.cel)if(c.x0<v.x1&&c.x1>v.x0&&c.x1-c.x0<(v.x1-v.x0)*3+H*8&&!aVal(c.t)&&c.x0>v.min)o.push(c.t)}return o.find(t=>/niveau|formule|option|base|confort|total|mutuelle|compl|securite|regime|reseau|garantie|essentiel|premium|bronze|argent|\bor\b|eco|serenite/.test(nu(t)))||o[0]||''};
@@ -61,7 +65,7 @@ self.lireGrille=(mots,kid)=>{
   if(V.length>1&&V.some(ro)){V=V.filter(o=>!ro(o));const T=V.find(o=>/total/.test(nu(o.h)));if(T){T.x.secu=true;V=[T]}else V.forEach(o=>{if(o.x.secu===undefined&&/mutuelle|compl|amc/.test(nu(o.h)))o.x.secu=false})}
   for(const o of V)out.push({...o,lab:r.lab})}
  const bon=out.filter(o=>!o.x.ko),fmt=x=>x.type=='n'?'Pas de prise en charge':x.type=='p'?`${x.valeur} %`+(x.plafondAn?`, plafond ${x.plafondAn} € par an`:''):`${x.valeur} € par ${x.type=='s'?'semestre':'an'}`;
- const fin=o=>({trouve:true,type:o.x.type,valeur:o.x.valeur,secuIncluse:o.x.secu!==undefined?o.x.secu:secu,plafondAn:o.x.plafondAn||null,citation:(o.lab.replace(o.v.t,'')+' : '+o.v.t).replace(/\s+/g,' ')});
+ const fin=o=>({trouve:true,type:o.x.type,valeur:o.x.valeur,secuIncluse:o.x.secu!==undefined?o.x.secu:secu,plafondAn:o.x.plafondAn||(o.x.type=='p'||o.x.type=='s'?cap:0)||null,citation:(o.lab.replace(o.v.t,'')+' : '+o.v.t).replace(/\s+/g,' ')});
  const sans=out.find(o=>o.x.sans);
  if(!bon.length)return{trouve:false,remarque:sans?`La ligne indique ${sans.x.sans} €, sans préciser si c'est par semestre ou par an. Choisissez ci-dessous.`:out.length?`La ligne combine plusieurs éléments (« ${out[0].v.t} »). Recopiez-la ci-dessous.`:"Le montant n'est pas lisible. Essayez une capture plus nette."};
  const vus=new Map();for(const o of bon)if(!vus.has(fmt(o.x)))vus.set(fmt(o.x),o);
