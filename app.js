@@ -44,8 +44,11 @@ function calc(){
  if(ad)pay.push(['Explication du plan de traitement',eur(ps),'','',"acompte : 1 semestre entier"]);
  const re=ad?sem-ps:sem;pay.push(re?["Pose de l'appareil",eur(re/M),'par mois',`pendant ${M} mois`,`${ns(ad?n-1:n)}, soit ${eur(re)}`]:["Pose de l'appareil",eur(0),'','',"déjà réglé par l'acompte"]);
  if(nc)pay.push(['Contention',eur(pc/12),'par mois',`pendant ${12*nc} mois`,`soit ${eur(pc*nc)}`]);
- const MT=M+12*nc;
- return{s,kid,ad,n,nc,pc,M,P,Se,Mu,Re,pay,unk:s.mt=='i',MT,mois:Re/MT,
+ // mensualités après remboursements : consultation, bilan et acompte se règlent à part
+ const net=(k,d=0)=>r2(L.filter(x=>x.k==k).slice(d).reduce((a,x)=>a+x.p-x.s-x.u,0)),mm=[];
+ if(re)mm.push([nc?'Pendant les semestres':'Mensualités',net('s',ad?1:0)/M,`par mois, ${M} mois`]);
+ if(nc)mm.push(['Pendant la contention',net('r')/(12*nc),`par mois, ${12*nc} mois`]);
+ return{s,kid,ad,n,nc,pc,M,P,Se,Mu,Re,pay,unk:s.mt=='i',mm,
   ti:s.nom.trim()?'Devis de '+s.nom.trim():'Votre devis',
   des:[TYP[s.type],APP[s.app],`${n} semestre${n>1?'s':''}`,nc?`contention ${nc} an${nc>1?'s':''}`:'sans contention'].join(' · ')};
 }
@@ -56,7 +59,7 @@ function smile(r){
  const a=r.P?936*r.Se/r.P:0,b=r.P?936*r.Mu/r.P:0;
  return`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="195" viewBox="0 0 1000 195" role="img" aria-label="Sourire servant de jauge : Sécurité sociale en gris foncé, mutuelle en gris clair, reste à charge en blanc"><defs><clipPath id="cc"><path d="${TP}"/></clipPath></defs><g clip-path="url(#cc)"><rect width="1000" height="195" fill="#fff"/><rect x="32" width="${a}" height="195" fill="#8b8785"/><rect x="${32+a}" width="${b}" height="195" fill="#dedbd8"/></g><path d="${TP}" fill="none" stroke="#a5a09c" stroke-width="1.6"/><path d="M${T.map(q=>q.c+' '+(q.y+q.h*.5)).join('L')}" fill="none" stroke="#a5a09c" stroke-width="2.5"/>${T.map(q=>`<rect x="${q.c-13}" y="${q.y+q.h*.5-13}" width="26" height="26" rx="6" fill="#fff" stroke="#a5a09c" stroke-width="2"/><path d="M${q.c-13} ${q.y+q.h*.5}h26" stroke="#a5a09c" stroke-width="2.5"/>`).join('')}</svg>`}
 const texts=r=>({kl:r.unk?'Reste à charge, avant mutuelle':'Reste à charge',
- kd:`pendant ${r.MT} mois`,kn:'Le montant par mois est votre reste à charge, réparti sur '+(r.nc?`${r.M} mois de traitement et ${12*r.nc} mois de contention.`:'la durée des mensualités.'),
+ kn:(r.unk?'Mensualités avant mutuelle. ':'Mensualités après remboursements. ')+(r.ad?"La consultation, le bilan et l'acompte se règlent à part.":'La consultation et le bilan se règlent à part, le jour même.'),
  leg:[['#8b8785','Sécurité sociale',eur(r.Se)],['#dedbd8','Mutuelle',r.unk?'À confirmer':eur(r.Mu)],['#ffffff','Reste à charge',eur(r.Re)]],
  warn:r.nc&&!r.pc?"Le prix de la contention n'est pas encore renseigné : il n'est pas compris dans ces montants.":'',
  note:'Ce sont les montants à régler au cabinet, avant vos remboursements. '+(r.kid?"Attendez l'accord de votre caisse avant la pose. ":'')+"Estimation : seuls le devis signé et les réponses écrites de votre caisse et de votre mutuelle font foi."});
@@ -64,7 +67,7 @@ function draw(){
  const r=R=calc(),x=texts(r),m=r.s.mt;
  $('lcont').hidden=r.s.type=='inter';$('lcon').hidden=!r.nc;$('live').textContent=eur(r.P)+(x.warn?' hors contention':'');
  $('lmv').hidden=!/[psa]/.test(m);$('lpl').hidden=!/[ps]/.test(m);$('linc').hidden=m!='p';$('tmv').textContent=m=='p'?'Taux (%)':m=='s'?'Montant par semestre (€)':'Montant par an (€)';$('cite').textContent=cite||'À remplir à la main, ou automatiquement avec la capture.';
- $('ti').textContent=r.ti;$('des').textContent=r.des;$('kp').textContent=eur(r.P);$('kl').textContent=x.kl;$('kr').textContent=eur(r.Re);$('km').textContent=eur(r.mois);$('kn').textContent=x.kn;$('kd').textContent=x.kd;
+ $('ti').textContent=r.ti;$('des').textContent=r.des;$('kp').textContent=eur(r.P);$('kl').textContent=x.kl;$('kr').textContent=eur(r.Re);$('km').innerHTML=r.mm.map(([a,b,c])=>`<div class="mm"><span>${a}</span><b class="hl" style="--c:var(--bleu)">${eur(b)}</b><div><span class="pill">${c}</span></div></div>`).join('');$('kn').textContent=x.kn;
  $('smile').innerHTML=smile(r);$('leg').innerHTML=x.leg.map(([c,l,v])=>`<div><span><i class="sw" style="background:${c}"></i>${l}</span><b>${v}</b></div>`).join('');
  $('warn').hidden=!x.warn;$('warn').textContent=x.warn;$('note').textContent=x.note;
  $('time').innerHTML=r.pay.map(([a,b,u,w,c],i)=>(i?`<li class="fl" aria-hidden="true"><svg viewBox="0 0 28 20"><path d="M2 10h22M16 3l8 7-8 7" fill="none" stroke="#a5968c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>`:'')+`<li class="st" style="--c:${CH[i]}"><span>${a}</span><b>${b}</b>${u?`<em>${u}</em>`:''}${w?`<span class="pill">${w}</span>`:''}<small>${c}</small></li>`).join('');
@@ -124,8 +127,8 @@ async function fiche(){
  const hl=(s,X,Y,z,c,al)=>{d.setFontSize(z);const w=d.getTextWidth(flat(s));d.setFillColor(c);d.rect(al?X-w-1:X-1,Y-1.6,w+2,2.6,'F');tx(s,X,Y,z,al?{align:'right'}:{})};
  tx('Prix du traitement',18,78,10,{},G);hl(eur(r.P),18,88,20,'#fcefb9');
  tx(x.kl,105,78,10,{align:'center'},G);tx(eur(r.Re),105,92,34,{align:'center'});
- tx('Soit par mois',192,78,10,{align:'right'},G);hl(eur(r.mois),192,88,20,'#d3e6f4',1);tx(x.kd,192,95,11,{align:'right'});
- tx(x.kn,105,106,9,{align:'center'},G);
+ r.mm.forEach(([a,b,c],i)=>{const y=r.mm.length>1?71+18*i:78,u=r.mm.length>1;tx(a,192,y,u?9:10,{align:'right'},G);hl(eur(b),192,y+(u?7:10),u?16:20,'#d3e6f4',1);tx(c,192,y+(u?11.8:17),u?9:11,{align:'right'})});
+ tx(x.kn,105,108,9,{align:'center'},G);
  d.addImage(await png(),'PNG',18,110,174,33.9);
  x.leg.forEach(([c,l,v],i)=>{const X=47+58*i;d.setFillColor(c);d.setDrawColor(141,136,132);d.setLineWidth(.2);const w=(d.setFontSize(10),d.getTextWidth(l));d.circle(X-w/2-3,149,1.5,'FD');tx(l,X+1,150,10,{align:'center'},G);tx(v,X,157,13,{align:'center'})});
  tx("Vos paiements, dans l'ordre",18,171,14);

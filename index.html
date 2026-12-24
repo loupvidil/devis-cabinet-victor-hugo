@@ -29,7 +29,7 @@ label.ck{display:flex;gap:12px;align-items:center;min-height:46px}.ck input{widt
 details{margin-top:46px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;color:var(--soft)}
 .drop{border:1px dashed #bdb8b3;border-radius:20px;padding:34px 20px;text-align:center;margin:30px 0 14px;display:grid;gap:12px;justify-items:center}
 .drop p{margin:0 auto}.drop img{max-width:min(100%,340px);max-height:260px;border-radius:8px}
-.keys>div>span{display:block}.keys{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:24px;align-items:center;margin:36px 0 14px}.keys .big{border:2px solid #f3bf95;border-radius:26px;padding:20px 14px 24px;background:#fff7f0}.keys b.hl{display:inline-block}.pill{display:inline-block;background:var(--rose);border-radius:20px;padding:2px 13px;font-size:16px;margin-top:8px;white-space:nowrap}
+.keys>div>span,.mm>span:first-child{display:block}.mm+.mm{margin-top:18px}.keys .mm b{font-size:clamp(26px,3.6vw,38px)}.mm .pill{margin-top:6px}.keys{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:24px;align-items:center;margin:36px 0 14px}.keys .big{border:2px solid #f3bf95;border-radius:26px;padding:20px 14px 24px;background:#fff7f0}.keys b.hl{display:inline-block}.pill{display:inline-block;background:var(--rose);border-radius:20px;padding:2px 13px;font-size:16px;margin-top:8px;white-space:nowrap}
 .keys b{display:block;font-weight:300;font-size:clamp(28px,4.4vw,46px);line-height:1.1;white-space:nowrap}.keys .big b{font-size:clamp(46px,7vw,76px);font-weight:400;line-height:1}
 .keys>div:last-child{text-align:right}.keys .big{text-align:center}
 svg{display:block;width:100%;height:auto}.smile{margin:22px 0 10px}
@@ -74,7 +74,7 @@ svg{display:block;width:100%;height:auto}.smile{margin:22px 0 10px}
 <div class="row"><button class="main" type="button" data-go="3">Voir le devis</button><button type="button" data-go="1">Retour</button></div></section>
 
 <section id="s3" hidden><h1 id="ti"></h1><p class="soft" id="des"></p>
-<div class="keys"><div><span>Prix du traitement</span><b id="kp" class="hl" style="--c:var(--jaune)"></b></div><div class="big"><span id="kl"></span><b id="kr"></b></div><div><span>Soit par mois</span><b id="km" class="hl" style="--c:var(--bleu)"></b><div><span class="pill" id="kd"></span></div></div></div>
+<div class="keys"><div><span>Prix du traitement</span><b id="kp" class="hl" style="--c:var(--jaune)"></b></div><div class="big"><span id="kl"></span><b id="kr"></b></div><div id="km"></div></div>
 <p class="small soft" id="kn" style="text-align:center;margin-inline:auto"></p>
 <div class="smile" id="smile"></div><div class="leg" id="leg"></div>
 <p class="warn" id="warn" hidden></p>
