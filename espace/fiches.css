@@ -1,0 +1,22 @@
+@font-face{font-family:'Baloo 2';font-weight:500;src:url(polices/baloo-2-latin-500-normal.woff2)}@font-face{font-family:'Baloo 2';font-weight:600;src:url(polices/baloo-2-latin-600-normal.woff2)}@font-face{font-family:'Baloo 2';font-weight:700;src:url(polices/baloo-2-latin-700-normal.woff2)}
+@font-face{font-family:Andika;font-weight:400;src:url(polices/andika-latin-400-normal.woff2)}@font-face{font-family:Andika;font-weight:700;src:url(polices/andika-latin-700-normal.woff2)}
+@font-face{font-family:'Cormorant Garamond';font-weight:500;src:url(polices/cormorant-garamond-latin-500-normal.woff2)}@font-face{font-family:'Cormorant Garamond';font-weight:600;src:url(polices/cormorant-garamond-latin-600-normal.woff2)}@font-face{font-family:'Cormorant Garamond';font-weight:500;font-style:italic;src:url(polices/cormorant-garamond-latin-500-italic.woff2)}
+.fiche{font-family:Andika,"Comic Sans MS",sans-serif;color:#3D3553}.fiche.adulte{font-family:Jost,sans-serif}
+.fiche p,.fiche h1,.fiche h2{max-width:none}
+.fiche .feuille>div{width:100%!important;height:auto!important;min-height:0!important;max-width:794px;margin:0 auto 18px;padding:0!important;background:none!important;overflow:visible!important}
+/* téléphone : les colonnes passent les unes sous les autres */
+@media(max-width:700px){
+.fiche .feuille>div{font-size:16px!important}
+.fiche [style*="display: grid"]{grid-template-columns:minmax(0,1fr)!important}
+.fiche [style*="display: flex"]:not([style*="column"]){flex-wrap:wrap}
+.fiche div:not([style*="display: inline"])>[style*="flex: 1"],.fiche [style*="flex-grow: 1"]{min-width:min(100%,200px)!important;flex-basis:200px!important}
+.fiche h1{white-space:normal!important;font-size:28px!important}
+.fiche svg{max-width:100%;height:auto}
+}
+.fiche img[alt="Cabinet Victor Hugo"]{display:none!important}
+@media(max-width:700px){
+.fiche [style*="repeat(14"]{grid-template-columns:repeat(7,minmax(0,1fr))!important}.fiche [style*="repeat(4"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.fiche [style*="1fr) 18px"]{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr)!important;min-width:520px}
+.fiche div:has(>[style*="1fr) 18px"]){overflow-x:auto}
+.fiche span+h2,.fiche span+div>h2{flex:1 1 0;min-width:0}
+}

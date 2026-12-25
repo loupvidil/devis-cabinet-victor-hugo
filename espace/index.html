@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Mon espace patient, cabinet Victor Hugo</title><link rel="icon" href="../icone-192.png"><link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="fiches.css"><link rel="stylesheet" href="espace.css"></head><body>
+<header><img src="../logo.png" alt="Cabinet Victor Hugo"><p>Dr Tran - Dr Gandy - Dr Vidil</p>
+<nav aria-label="Mon espace"><button type="button" data-p="suivi">Mon suivi</button><button type="button" data-p="devis">Mon devis</button><button type="button" data-p="fiche">Mon appareil</button></nav></header>
+<main>
+<div class="demo"><p><b>Démonstration.</b> Patients, dates et rendez-vous inventés. N'y mettez aucune donnée réelle.</p>
+<label>Exemple de patient<select id="qui"></select></label><label><span id="lt"></span><input id="temps" type="range" min="0" value="0"></label></div>
+<section id="suivi"><h1 id="bj"></h1><p class="soft" id="des"></p><div class="trio" id="trio"></div>
+<h2>Où j'en suis</h2><ol class="frise" id="frise"></ol><p class="small soft">Une dent représente un mois. Elle se colore quand le mois est passé.</p>
+<div class="deux"><div><h2>Mes prochains rendez-vous</h2><ul class="rdv" id="rdv"></ul></div><div><h2>Mes paiements</h2><div id="paie"></div></div></div></section>
+<section id="devis" hidden><h1>Mon devis</h1><p class="soft" id="des2"></p><div class="keys" id="keys"></div><p class="small soft" id="kn" style="text-align:center;margin-inline:auto"></p><div class="smile" id="smile"></div><div class="leg" id="leg"></div><h2>Mes paiements, dans l'ordre</h2><ol class="time" id="time"></ol><p class="small soft" id="note" style="margin-top:26px"></p></section>
+<section id="fiche" hidden><h1>Mon appareil</h1><div class="choixf" id="choixf"></div><div class="fiche" id="corps"></div></section>
+</main><script src="patients.js"></script><script src="espace.js"></script></body></html>
