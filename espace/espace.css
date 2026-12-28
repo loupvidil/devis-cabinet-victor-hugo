@@ -20,3 +20,13 @@
 .lignes{margin:14px 0 0}.lignes>div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.lignes dt{color:var(--soft)}.lignes dd{margin:0;text-align:right;white-space:nowrap}
 .choixf{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.choixf button[aria-pressed=true]{background:var(--jaune);border-color:#ecdc98}
 @media(max-width:500px){.trio{gap:12px}.trio>div{padding:16px 14px}}
+#qui{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;color:var(--soft);font-size:16px}#qui button{min-height:36px;padding:4px 16px;font-size:16px}
+.porte{max-width:460px;margin:10px auto 0}.porte h1{text-align:center}.porte form{display:grid;gap:22px;margin-top:28px}.porte .row{justify-content:center;margin-top:4px}
+.dit{border-radius:14px;padding:12px 16px;margin:16px 0 0;max-width:none;background:#fff;border:1.5px solid var(--line)}.dit.non{border-color:#eeb4b8;background:#fff6f6}.dit.oui{border-color:#b5d0e4;background:#f5fafd}
+.patients{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}.patients button{display:grid;grid-template-columns:1.4fr 1.6fr 1.3fr auto;gap:4px 18px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 4px}.patients b{font-weight:400;font-size:20px}.patients span{color:var(--soft);font-size:16px}
+.puce{display:inline-block;border-radius:20px;padding:2px 12px;font-size:15px;color:var(--ink)!important;background:var(--c,#f3eadb);justify-self:start}
+.code{font-size:clamp(26px,6vw,40px);letter-spacing:.06em;border:2px solid #f3bf95;background:#fff7f0;border-radius:22px;padding:16px;text-align:center;margin:18px 0;user-select:all}
+.lrdv{display:grid;gap:14px}.lrdv>div{display:grid;grid-template-columns:170px 120px 1fr auto;gap:14px;align-items:end}.lrdv button{padding:8px 16px}
+.lu{border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin:20px 0}.lu .lignes{margin:0}.lu .lignes>div:last-child{border:0}
+.grid>*{min-width:0}form .row{margin-top:26px}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}
+@media(max-width:700px){.patients button{grid-template-columns:1fr auto}.lrdv>div{grid-template-columns:1fr 1fr}.lrdv label:nth-child(3){grid-column:1}#nav{flex-wrap:wrap;gap:4px 16px}}

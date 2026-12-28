@@ -1,5 +1,4 @@
-
-@font-face{font-family:Jost;font-weight:300;src:url(../jost-300.woff2) format('woff2');font-display:swap}@font-face{font-family:Jost;font-weight:400;src:url(../jost-400.woff2) format('woff2');font-display:swap}@font-face{font-family:Jost;font-weight:500;src:url(../jost-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jost;font-weight:300;src:url(polices/jost-300.woff2) format('woff2');font-display:swap}@font-face{font-family:Jost;font-weight:400;src:url(polices/jost-400.woff2) format('woff2');font-display:swap}@font-face{font-family:Jost;font-weight:500;src:url(polices/jost-500.woff2) format('woff2');font-display:swap}
 :root{color-scheme:light;--ink:#383533;--soft:#77716d;--line:#dcd8d4;--bleu:#d3e6f4;--rose:#fbe3e5;--jaune:#fcefb9;--orange:#fde0c6;--beige:#f3eadb}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Jost,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
