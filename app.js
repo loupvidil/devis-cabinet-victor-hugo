@@ -46,8 +46,8 @@ function calc(){
  if(nc)pay.push(['Contention',eur(pc/12),'par mois',`pendant ${12*nc} mois`,`soit ${eur(pc*nc)}`]);
  // mensualités après remboursements : consultation, bilan et acompte se règlent à part
  const net=(k,d=0)=>r2(L.filter(x=>x.k==k).slice(d).reduce((a,x)=>a+x.p-x.s-x.u,0)),mm=[];
- if(re)mm.push({t:nc?'Pendant les semestres':'Mensualités',av:re/M,ap:net('s',ad?1:0)/M,m:M});
- if(nc)mm.push({t:'Pendant la contention',av:pc/12,ap:net('r')/(12*nc),m:12*nc});
+ if(re)mm.push({t:'Mensualités semestre',av:re/M,ap:net('s',ad?1:0)/M,m:M});
+ if(nc)mm.push({t:'Mensualités contention',av:pc/12,ap:net('r')/(12*nc),m:12*nc});
  // les mêmes montants, avant et après, sont repris dans la chronologie
  const apres=s.mt=='i'?(kid?'après Sécurité sociale':''):'après remboursements';let q=0;if(apres)for(const e of pay)if(e[2])e[5]=eur(mm[q++].ap)+' '+apres;
  return{s,kid,ad,n,nc,pc,M,P,Se,Mu,Re,pay,unk:s.mt=='i',mm,
@@ -69,7 +69,7 @@ function draw(){
  const r=R=calc(),x=texts(r),m=r.s.mt;
  $('lcont').hidden=r.s.type=='inter';$('lcon').hidden=!r.nc;$('live').textContent=eur(r.P)+(x.warn?' hors contention':'');
  $('lmv').hidden=!/[psa]/.test(m);$('lpl').hidden=!/[ps]/.test(m);$('linc').hidden=m!='p';$('tmv').textContent=m=='p'?'Taux (%)':m=='s'?'Montant par semestre (€)':'Montant par an (€)';$('cite').textContent=cite||'À remplir à la main, ou automatiquement avec la capture.';
- $('ti').textContent=r.ti;$('des').textContent=r.des;$('kp').textContent=eur(r.P);$('kl').textContent=x.kl;$('kr').textContent=eur(r.Re);$('km').innerHTML=r.mm.map(o=>`<div class="mm"><span>${o.t}</span><p><i>avant</i><b class="hl" style="--c:var(--jaune)">${eur(o.av)}</b></p>${r.unk&&!r.kid?'':`<p><i>après</i><b class="hl" style="--c:var(--bleu)">${eur(o.ap)}</b></p>`}<div><span class="pill">par mois, ${o.m} mois</span></div></div>`).join('');$('kn').textContent=x.kn;
+ $('ti').textContent=r.ti;$('des').textContent=r.des;$('kp').textContent=eur(r.P);$('kl').textContent=x.kl;$('kr').textContent=eur(r.Re);$('km').innerHTML=r.mm.map(o=>`<div class="mm"><span>${o.t}</span><p class="ar"><i>avant</i><b class="hl" style="--c:var(--jaune)">${eur(o.av)}</b>${r.unk&&!r.kid?'':`<svg viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6H24M19 1.5L24 6L19 10.5" fill="none" stroke="#8d8884" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i>après</i><b class="hl" style="--c:var(--bleu)">${eur(o.ap)}</b>`}</p><div><span class="pill">par mois, ${o.m} mois</span></div></div>`).join('');$('kn').textContent=x.kn;
  $('smile').innerHTML=smile(r);$('leg').innerHTML=x.leg.map(([c,l,v])=>`<div><span><i class="sw" style="background:${c}"></i>${l}</span><b>${v}</b></div>`).join('');
  $('warn').hidden=!x.warn;$('warn').textContent=x.warn;$('note').textContent=x.note;
  $('time').innerHTML=r.pay.map(([a,b,u,w,c,ap],i)=>(i?`<li class="fl" aria-hidden="true"><svg viewBox="0 0 28 20"><path d="M2 10h22M16 3l8 7-8 7" fill="none" stroke="#a5968c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></li>`:'')+`<li class="st" style="--c:${CH[i]}"><span>${a}</span><b>${b}</b>${u?`<em>${u}</em>`:''}${ap?`<em class="ap">${ap}</em>`:''}${w?`<span class="pill">${w}</span>`:''}<small>${c}</small></li>`).join('');
@@ -125,12 +125,14 @@ async function fiche(){
  const r=R,x=texts(r),d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),tx=(s,X,Y,z,o={},c=[56,53,51])=>{d.setFontSize(z);d.setTextColor(...c);d.text(typeof s=='string'?flat(s):s,X,Y,o)},G=[119,113,109];
  d.setFont('helvetica','normal');const im=$('logo');await im.decode();const lc=document.createElement('canvas');lc.width=im.naturalWidth;lc.height=im.naturalHeight;lc.getContext('2d').drawImage(im,0,0);d.addImage(lc.toDataURL('image/png'),'PNG',75,12,60,60*(im.naturalHeight/im.naturalWidth||.3));tx('Dr Tran - Dr Gandy - Dr Vidil',105,36,11,{align:'center'});
  d.setFontSize(22);tx(d.splitTextToSize(r.ti,174).slice(0,1),18,52,22);tx(r.des,18,60,11,{},G);
- d.setFillColor(255,247,240);d.setDrawColor(243,191,149);d.setLineWidth(.6);d.roundedRect(63,69,84,30,5,5,'FD');
+ d.setFillColor(255,247,240);d.setDrawColor(243,191,149);d.setLineWidth(.6);d.roundedRect(52,69,76,30,5,5,'FD');
  const hl=(s,X,Y,z,c,al)=>{d.setFontSize(z);const w=d.getTextWidth(flat(s));d.setFillColor(c);d.rect(al?X-w-1:X-1,Y-1.6,w+2,2.6,'F');tx(s,X,Y,z,al?{align:'right'}:{})};
  tx('Prix du traitement',18,78,10,{},G);hl(eur(r.P),18,88,20,'#fcefb9');
- tx(x.kl,105,78,10,{align:'center'},G);tx(eur(r.Re),105,92,34,{align:'center'});
- r.mm.forEach((o,i)=>{const y=r.mm.length>1?71+17*i:77;tx((r.mm.length>1?['Semestres','Contention'][o.t=='Pendant la contention'?1:0]:'Mensualités')+` : ${o.m} mois`,192,y,10,{align:'right'},G);
-  [['avant',o.av,'#fcefb9'],...(r.unk&&!r.kid?[]:[['après',o.ap,'#d3e6f4']])].forEach(([l,v,c],k)=>{const yy=y+6+6*k;hl(eur(v),192,yy,14,c,1);const w=d.getTextWidth(flat(eur(v)));tx(l,192-w-3,yy,9,{align:'right'},G)})});
+ tx(x.kl,90,78,10,{align:'center'},G);tx(eur(r.Re),90,92,32,{align:'center'});
+ r.mm.forEach((o,i)=>{const y=r.mm.length>1?72+16*i:80;let X=192;tx(`${o.t} : ${o.m} mois`,192,y,10,{align:'right'},G);
+  const mot=(l,v,c)=>{hl(eur(v),X,y+7,13,c,1);X-=d.getTextWidth(flat(eur(v)))+2;tx(l,X,y+7,8.5,{align:'right'},G);d.setFontSize(8.5);X-=d.getTextWidth(flat(l))+2};
+  if(!(r.unk&&!r.kid)){mot('après',o.ap,'#d3e6f4');d.setDrawColor(141,136,132);d.setLineWidth(.35);const Y=y+5.6;d.line(X-5,Y,X,Y);d.line(X-1.5,Y-1.2,X,Y);d.line(X-1.5,Y+1.2,X,Y);X-=8}
+  mot('avant',o.av,'#fcefb9')});
  d.setFontSize(9);tx(d.splitTextToSize(flat(x.kn),170),105,105.5,9,{align:'center'},G);
  d.addImage(await png(),'PNG',18,112,174,33.9);
  x.leg.forEach(([c,l,v],i)=>{const X=47+58*i;d.setFillColor(c);d.setDrawColor(141,136,132);d.setLineWidth(.2);const w=(d.setFontSize(10),d.getTextWidth(l));d.circle(X-w/2-3,149,1.5,'FD');tx(l,X+1,150,10,{align:'center'},G);tx(v,X,157,13,{align:'center'})});
